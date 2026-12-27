@@ -1,0 +1,26 @@
+name: Hourly paper trades
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: hourly
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest -q
+      - run: python3 bot.py
+      - name: Save the run
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git commit -qm "Run $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git pull -q --rebase
+          git push -q
